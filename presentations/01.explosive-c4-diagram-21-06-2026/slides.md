@@ -1,7 +1,6 @@
 ---
 theme: ../../theme
 title: Взрывная С4 диаграмма
-photo: /author.jpg
 ---
 
 # Взрывная С4 диаграмма
@@ -85,6 +84,8 @@ layout: diagram
 
 ![Диаграмма уровня Context для Internet Banking System](/level-1-context.jpg)
 
+Источник: Simon Brown, [c4model.com](https://c4model.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), с изменениями
+
 ---
 
 # Уровень *2* - Containers
@@ -106,6 +107,8 @@ layout: diagram
 
 ![Диаграмма уровня Containers для Internet Banking System](/level-2-containers.jpg)
 
+Источник: Simon Brown, [c4model.com](https://c4model.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), с изменениями
+
 ---
 
 # Уровень *3* - Components
@@ -126,6 +129,8 @@ layout: diagram
 # Уровень *3* - Components
 
 ![Диаграмма уровня Components для Internet Banking System](/level-3-components.jpg)
+
+Источник: Simon Brown, [c4model.com](https://c4model.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), с изменениями
 
 ---
 
@@ -323,7 +328,6 @@ class: image-center
 
 ---
 layout: end
-photo: /author.jpg
 ---
 
 # Как меня найти?

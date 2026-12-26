@@ -1,7 +1,6 @@
 ---
 theme: ../../theme
 title: DevOps без мифов
-photo: /author.jpg
 ---
 
 # DevOps без мифов
@@ -360,7 +359,6 @@ layout: statement
 
 ---
 layout: end
-photo: /author.jpg
 ---
 
 # Как меня найти?

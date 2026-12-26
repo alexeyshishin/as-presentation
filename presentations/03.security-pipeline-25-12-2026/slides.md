@@ -7,7 +7,7 @@ themeConfig:
 
 # Security<br>Pipeline
 
-## Aleksei Shishin
+## Alexey Shishin
 
 Student of Dostoevsky Omsk State University
 
@@ -307,6 +307,6 @@ layout: end
 **tg**: @worldstxrmoney \
 **github**: github.com/alexeyshishin
 
-## Aleksei Shishin
+## Alexey Shishin
 
 Student of Dostoevsky Omsk State University
