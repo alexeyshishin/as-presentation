@@ -15,7 +15,8 @@
 }
 
 .slidev-layout.diagram > p:has(> img),
-.slidev-layout.diagram > img {
+.slidev-layout.diagram > img,
+.slidev-layout.diagram > .mermaid {
   flex: 1 1 0;
   min-height: 0;
   margin: 0;

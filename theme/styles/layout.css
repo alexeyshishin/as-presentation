@@ -137,11 +137,6 @@
   color: inherit;
 }
 
-.slidev-layout.callout-left blockquote {
-  padding-inline: 16px;
-  text-align: left;
-}
-
 .slidev-layout table {
   width: 100%;
   margin-top: 20px;
@@ -161,4 +156,9 @@
   background: var(--as-table-head);
   color: var(--as-ink);
   font-weight: 700;
+}
+
+.slidev-layout .mermaid {
+  display: flex;
+  justify-content: center;
 }
