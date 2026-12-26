@@ -1,0 +1,3 @@
+.slidev-page .slidev-layout.section > h1:has(em) {
+  font-size: 53px;
+}
