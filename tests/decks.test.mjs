@@ -45,7 +45,7 @@ after(async () => {
 })
 
 function extractReadmeDeck() {
-  const readme = readFileSync(join(root, 'README.md'), 'utf8')
+  const readme = readFileSync(join(themeDir, 'README.md'), 'utf8')
   const [, deck] = readme.match(/^````md\n([\s\S]*?)^````$/m)
   return deck.replace('theme: ../../theme', `theme: ${JSON.stringify(themeDir)}`)
 }
