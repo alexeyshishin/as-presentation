@@ -60,7 +60,5 @@ defineProps<{ src: string }>()
 .slidev-layout.image-right blockquote,
 .slidev-layout.image-left blockquote {
   padding-inline: 18px;
-  text-align: left;
-  text-wrap: wrap;
 }
 </style>

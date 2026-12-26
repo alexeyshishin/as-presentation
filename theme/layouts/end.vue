@@ -19,21 +19,21 @@ defineProps<{ photo?: string }>()
   top: -90px;
   right: -90px;
   width: 340px;
-  opacity: 0.6;
+  opacity: 1;
 }
 
 .end-burst-top-left {
   top: -150px;
   left: -90px;
   width: 310px;
-  opacity: 0.4;
+  opacity: 0.9;
 }
 
 .end-burst-bottom {
   bottom: -100px;
   left: 310px;
   width: 320px;
-  opacity: 0.4;
+  opacity: 0.9;
 }
 
 .slidev-layout.end {

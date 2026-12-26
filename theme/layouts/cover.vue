@@ -20,14 +20,14 @@ defineProps<{ photo?: string }>()
   top: -100px;
   right: -110px;
   width: 720px;
-  opacity: 0.5;
+  opacity: 1;
 }
 
 .cover-burst-corner {
   top: -105px;
   left: -70px;
   width: 310px;
-  opacity: 0.3;
+  opacity: 0.65;
 }
 
 .cover-text {
