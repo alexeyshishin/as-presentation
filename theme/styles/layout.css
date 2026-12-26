@@ -41,7 +41,9 @@
   line-height: 35px;
 }
 
-.slidev-layout p + p {
+.slidev-layout p + p,
+.slidev-layout > p + :is(ul, ol),
+.slidev-layout > :is(ul, ol) + p {
   margin-top: 35px;
 }
 
@@ -156,6 +158,16 @@
   background: var(--as-table-head);
   color: var(--as-ink);
   font-weight: 700;
+}
+
+.slidev-layout.matrix table {
+  font-size: 21px;
+}
+
+.slidev-layout.matrix th,
+.slidev-layout.matrix td {
+  padding-block: 12px;
+  text-align: center;
 }
 
 .slidev-layout .mermaid {

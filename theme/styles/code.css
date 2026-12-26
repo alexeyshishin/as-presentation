@@ -6,6 +6,11 @@
   --slidev-code-margin: 20px 0 0 -8px;
 }
 
+.slidev-layout.small-code {
+  --slidev-code-font-size: 14px;
+  --slidev-code-line-height: 21px;
+}
+
 .slidev-layout .slidev-code-wrapper {
   position: relative;
   padding-top: 40px;
