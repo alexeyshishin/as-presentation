@@ -29,20 +29,34 @@ const mimeTypes = {
 }
 
 let browser
+let readmeDeckDir
+let readmeDeck
 
 before(async () => {
   browser = await chromium.launch()
+  readmeDeckDir = realpathSync(mkdtempSync(join(tmpdir(), 'as-readme-')))
+  readmeDeck = join(readmeDeckDir, 'slides.md')
+  writeFileSync(readmeDeck, extractReadmeDeck())
 })
 
 after(async () => {
   await browser.close()
+  rmSync(readmeDeckDir, { recursive: true, force: true })
 })
 
+function extractReadmeDeck() {
+  const readme = readFileSync(join(root, 'README.md'), 'utf8')
+  const [, deck] = readme.match(/^````md\n([\s\S]*?)^````$/m)
+  return deck.replace('theme: ../../theme', `theme: ${JSON.stringify(themeDir)}`)
+}
+
 function findDecks() {
-  const presentations = readdirSync(root, { withFileTypes: true })
-    .filter(entry => entry.isDirectory() && !entry.name.startsWith('.') && entry.name !== 'node_modules')
-    .map(entry => `${entry.name}/slides.md`)
-    .filter(path => existsSync(join(root, path)))
+  const presentationsDir = join(root, 'presentations')
+  const presentations = readdirSync(presentationsDir, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && existsSync(join(presentationsDir, entry.name, 'slides.md')))
+    .map(entry => entry.name)
+    .sort()
+    .map(name => `presentations/${name}/slides.md`)
   return ['theme/example.md', ...presentations]
 }
 
@@ -106,7 +120,15 @@ async function openSlide(page, baseUrl, no) {
   await layout.waitFor({ timeout: 15_000 })
   await page.evaluate(() => document.fonts.ready)
   await page.waitForFunction(() => [...document.images].every(image => image.complete))
+  await layout.evaluate(waitForDiagrams)
   return layout
+}
+
+async function waitForDiagrams(layout) {
+  const isDrawn = diagram => diagram.shadowRoot?.querySelector('svg')
+  const deadline = Date.now() + 10_000
+  while (![...layout.querySelectorAll('.mermaid')].every(isDrawn) && Date.now() < deadline)
+    await new Promise(resolve => setTimeout(resolve, 100))
 }
 
 async function warmUpDeck(baseUrl) {
@@ -148,6 +170,7 @@ function inspectLayout(layout) {
     return [...range.getClientRects()].some(isOutside)
   }
   const elements = [...layout.querySelectorAll('*')].filter(element => !isIgnored(element))
+  const diagrams = [...layout.querySelectorAll('.mermaid')].map(diagram => diagram.shadowRoot?.querySelector('svg'))
   const pageNumber = layout.closest('.slidev-page').querySelector('.as-page-number')
   return {
     classes: [...layout.classList],
@@ -157,6 +180,8 @@ function inspectLayout(layout) {
       ...textNodes().filter(hasTextOutside).map(node => `text outside slide: "${node.textContent.trim().slice(0, 40)}"`),
       ...elements.filter(isClipping).map(element => `clipped content: ${describe(element)}`),
       ...[...layout.querySelectorAll('img')].filter(image => !image.naturalWidth).map(image => `broken image: ${image.getAttribute('src')}`),
+      ...diagrams.filter(svg => !svg).map(() => 'diagram was not drawn'),
+      ...diagrams.filter(svg => svg && isOutside(svg.getBoundingClientRect())).map(() => 'diagram outside slide'),
     ],
   }
 }
@@ -166,7 +191,7 @@ function watchPage(page, report, currentSlide) {
   page.on('pageerror', error => addProblem(`page error: ${error.message}`))
   page.on('console', (message) => {
     const text = message.text()
-    if (message.type() === 'error' || /Failed to resolve (component|directive)/.test(text))
+    if (message.type() === 'error' || /Failed to resolve (component|directive)|Parse error|Lexical error|UnknownDiagramError/.test(text))
       addProblem(`console ${message.type()}: ${text.slice(0, 200)}`)
   })
   page.on('request', (request) => {
@@ -305,16 +330,23 @@ for (const entry of findDecks()) {
   })
 }
 
-test('the example shows every layout, with cover and end both with and without a photo', async () => {
+test('the example shows every layout, with one cover and one end, both with a photo', async () => {
   const { slides } = await reportFor('theme/example.md')
   const layouts = readdirSync(join(themeDir, 'layouts')).map(file => file.replace('.vue', ''))
-  assert.equal(layouts.length, 8)
   for (const layout of layouts)
     assert.ok(slides.some(slide => slide.classes.includes(layout)), `no ${layout} slide`)
   for (const layout of ['cover', 'end']) {
-    const photoStates = new Set(slides.filter(slide => slide.classes.includes(layout)).map(slide => slide.classes.includes('has-photo')))
-    assert.deepEqual([...photoStates].sort(), [false, true], `${layout} photo variants`)
+    const photoStates = slides.filter(slide => slide.classes.includes(layout)).map(slide => slide.classes.includes('has-photo'))
+    assert.deepEqual(photoStates, [true], `${layout} slides`)
   }
+})
+
+test('cover and end render without a photo', async () => {
+  const report = await checkTempDeck({
+    body: ['# Обложка', '', '## Имя Фамилия', '', '---', 'layout: end', '---', '', '# Спасибо!', '', '## Имя Фамилия'].join('\n'),
+  })
+  assert.deepEqual(report.problems, [])
+  assert.deepEqual(report.slides.map(slide => slide.classes.includes('has-photo')), [false, false])
 })
 
 test('markdown conventions are styled as documented', async () => {
@@ -323,25 +355,25 @@ test('markdown conventions are styled as documented', async () => {
     assets: { 'picture.svg': readFileSync(join(themeDir, 'public/picture.svg'), 'utf8') },
     probe: probeStyles,
     body: [
-      '# *Шаг 1* Объясните менеджеру',
-      '---', '---', '# Это *НЕ* DevOps', '', '> Одна строка',
-      '---', 'class: callout-left', '---', '# История *DevOps*', '', '> **Цель:** границы \\', '> **Вопрос:** кто',
+      '# *Шаг 1* Акцент в начале',
+      '---', '---', '# Акцент *в середине* заголовка', '', '> Одна строка',
+      '---', '---', '# Акцент в *конце*', '', '> **Цель:** границы \\', '> **Вопрос:** кто',
       '---', 'class: arrows', '---', '# Список', '', '- первый', '  - вложенный', '', 'Дальше', '', '1. номер',
       '---', '---', '# Обычный список', '', '- пункт',
-      '---', '---', '# Код', '', '```yaml', 'name: security', '```',
+      '---', '---', '# Код', '', '```yaml', 'name: example', '```',
       '---', 'layout: image-right', 'image: /picture.svg', '---', '# Очень длинный заголовок, который обязательно переносится на *вторую* строку', '', '> Мысль',
     ].join('\n'),
   })
   assert.deepEqual(report.problems, [])
-  const [section, centered, leftCallout, arrows, bullets, code, image] = report.slides.map(slide => slide.probed)
+  const [section, centered, twoLineCallout, arrows, bullets, code, image] = report.slides.map(slide => slide.probed)
   const accent = { ratio: '1.333', color: 'rgb(60, 120, 216)', style: 'normal' }
-  for (const slide of [section, centered, leftCallout, image])
+  for (const slide of [section, centered, twoLineCallout, image])
     assert.deepEqual(slide.accent, accent)
   assert.equal(centered.calloutAlign, 'center')
   assert.equal(centered.calloutHeight, 108)
-  assert.equal(leftCallout.calloutAlign, 'left')
-  assert.equal(leftCallout.calloutHeight, 143)
-  assert.equal(image.calloutAlign, 'left')
+  assert.equal(twoLineCallout.calloutAlign, 'center')
+  assert.equal(twoLineCallout.calloutHeight, 143)
+  assert.equal(image.calloutAlign, 'center')
   assert.deepEqual(arrows.markers, ['"> "', 'circle', 'decimal'])
   assert.deepEqual(bullets.markers, ['disc'])
   assert.equal(code.codeBackground, 'rgb(45, 45, 45)')
@@ -375,9 +407,23 @@ test('a broken image is reported', async () => {
   assertReported(report, /broken image: \/missing\.png/)
 })
 
+test('a tall diagram is scaled down to fit the slide', async () => {
+  const chain = Array.from({ length: 12 }, (_, index) => `  n${index} --> n${index + 1}`)
+  const report = await checkTempDeck({
+    headmatter: ['layout: diagram'],
+    body: ['# Высокая *схема*', '', '```mermaid', 'flowchart TB', ...chain, '```'].join('\n'),
+  })
+  assert.deepEqual(report.problems, [])
+})
+
+test('a diagram with a syntax error is reported', async () => {
+  const report = await checkTempDeck({ body: ['# Обложка', '', '```mermaid', 'flowchart TB', '  a --> [', '```'].join('\n') })
+  assertReported(report, /Parse error|Lexical error/)
+})
+
 test('a browser error is reported', async () => {
   const report = await checkTempDeck({ body: ['# Обложка', '', '<div>{{ missing.value }}</div>'].join('\n') })
-  assertReported(report, /page error|console error/)
+  assertReported(report, /(page error|console \w+): .*reading 'value'/)
 })
 
 for (const enabled of [true, false]) {
@@ -391,11 +437,16 @@ for (const enabled of [true, false]) {
   })
 }
 
-test('the starter build keeps layout images reachable under a base path', async () => {
-  const { slideCount } = await reportFor('starter/slides.md')
+test('the README deck renders without problems', async () => {
+  const report = await reportFor(readmeDeck)
+  assert.deepEqual(report.problems, [])
+})
+
+test('the README deck build keeps layout images reachable under a base path', async () => {
+  const { slideCount } = await reportFor(readmeDeck)
   await withTempDir(async (dir) => {
     const out = join(dir, 'dist')
-    await run(process.execPath, [slidevBin, 'build', 'starter/slides.md', '--base', '/x/', '--out', out], { cwd: root, maxBuffer: 2 ** 26 })
+    await run(process.execPath, [slidevBin, 'build', readmeDeck, '--base', '/x/', '--out', out], { cwd: root, maxBuffer: 2 ** 26 })
     assert.ok(existsSync(join(out, 'picture.svg')), 'picture.svg is missing from the build')
     const server = serveBuild(out, '/x/')
     const url = `http://localhost:${await listen(server)}/x`
@@ -414,7 +465,7 @@ test('the starter build keeps layout images reachable under a base path', async 
           sideImages++
         }
       }
-      assert.ok(sideImages > 0, 'the starter has no layout image')
+      assert.ok(sideImages > 0, 'the README deck has no layout image')
       assert.ok(imageResponses.includes('200 /x/picture.svg'), JSON.stringify(imageResponses))
     }
     finally {
@@ -425,11 +476,11 @@ test('the starter build keeps layout images reachable under a base path', async 
   })
 })
 
-test('the starter exports to PDF with every slide and embedded Montserrat', async () => {
-  const { slideCount } = await reportFor('starter/slides.md')
+test('the README deck exports to PDF with every slide and embedded Montserrat', async () => {
+  const { slideCount } = await reportFor(readmeDeck)
   await withTempDir(async (dir) => {
-    const pdf = join(dir, 'starter.pdf')
-    await run(process.execPath, [slidevBin, 'export', 'starter/slides.md', '--output', pdf], { cwd: root, maxBuffer: 2 ** 26 })
+    const pdf = join(dir, 'deck.pdf')
+    await run(process.execPath, [slidevBin, 'export', readmeDeck, '--output', pdf], { cwd: root, maxBuffer: 2 ** 26 })
     const { stdout: info } = await run('pdfinfo', [pdf])
     const { stdout: fonts } = await run('pdffonts', [pdf])
     assert.equal(Number(info.match(/^Pages:\s+(\d+)/m)[1]), slideCount)
