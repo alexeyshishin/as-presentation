@@ -1,62 +1,64 @@
 # slidev theme
 
-Общая тема Slidev для презентаций этого репозитория. Все команды и пути ниже — от корня репозитория.
-Список готовых презентаций — в [корневом README](../README.md).
+🇷🇺 [Русская версия](README_RUS.md)
+
+Shared Slidev theme for the presentations in this repository. All commands and paths below are relative to the repository root.
+The finished presentations are listed in the [root README](../README.md).
 
 ## Quick start
 
-Пример презентации, файл `presentations/01.my-talk-26-12-2026/slides.md`:
+A sample presentation, file `presentations/01.my-talk-26-12-2026/slides.md`:
 
 ````md
 ---
 theme: ../../theme
-title: Моя презентация
+title: My presentation
 photo: /theme/photo.svg
 themeConfig:
   pageNumbers: true
 ---
 
-# Моя презентация
+# My presentation
 
-## Имя Фамилия
+## First Last
 
-**Должность** в Компании
+**Position** at Company
 
 ---
 layout: section
 ---
 
-# *Шаг 1* Первая тема
+# *Step 1* First topic
 
 ---
 
-# Обычный *слайд*
+# A regular *slide*
 
-Текст с **важными словами**:
+Text with **important words**:
 
-- первый пункт
-- второй пункт
+- first item
+- second item
 
-> Главная мысль слайда
+> The main idea of the slide
 
 ---
 layout: image-right
 image: /theme/picture.svg
 ---
 
-# Текст и *картинка*
+# Text and *picture*
 
-Короткое объяснение рядом с картинкой.
+A short explanation next to the picture.
 
 ---
 layout: diagram
 ---
 
-# *Схема*
+# *Diagram*
 
 ```mermaid
 flowchart LR
-  a[Начало]:::dark --> b[Середина]:::accent --> c[Конец]
+  a[Start]:::dark --> b[Middle]:::accent --> c[End]
 ```
 
 ---
@@ -64,14 +66,14 @@ layout: end
 photo: /theme/photo.svg
 ---
 
-# Как меня найти?
+# How to find me?
 
 **tg**: @username
 
-## Имя Фамилия
+## First Last
 ````
 
-Запуск, нужен Node >= 22.22:
+To run it, you need Node >= 22.22:
 
 ```sh
 npm install
@@ -79,46 +81,46 @@ mkdir -p presentations/01.my-talk-26-12-2026
 npm run dev:deck -- presentations/01.my-talk-26-12-2026/slides.md --open
 ```
 
-Перед последней командой сохраните пример выше в `slides.md` этой папки. Заглушки `/theme/photo.svg` и `/theme/picture.svg`
-лежат в теме, свои картинки кладите в `public/` рядом со `slides.md`.
-Для PDF и тестов один раз поставьте браузер: `npx playwright install chromium`.
+Before the last command, save the sample above to `slides.md` in that folder. The placeholders `/theme/photo.svg` and `/theme/picture.svg`
+ship with the theme; put your own pictures in `public/` next to `slides.md`.
+For PDF export and tests, install the browser once: `npx playwright install chromium`.
 
-## Команды
+## Commands
 
-| Команда | Что делает |
-|---------|------------|
-| `npm run dev` | демо темы |
-| `npm run dev:deck -- presentations/<папка>/slides.md` | презентация |
-| `npm run export -- presentations/<папка>/slides.md --output presentations/<папка>/slides.pdf` | экспорт в PDF |
-| `npm test` | проверка рендера (около 2 минут, нужен poppler: `pdfinfo`, `pdffonts`) |
+| Command | What it does |
+|---------|--------------|
+| `npm run dev` | theme demo |
+| `npm run dev:deck -- presentations/<folder>/slides.md` | a presentation |
+| `npm run export -- presentations/<folder>/slides.md --output presentations/<folder>/slides.pdf` | export to PDF |
+| `npm test` | render check (about 2 minutes, needs poppler: `pdfinfo`, `pdffonts`) |
 
-После правки слайдов или темы обновите `slides.pdf` командой экспорта: на него ссылается корневой README.
-Для новой презентации добавьте туда строку в таблицу.
+After editing slides or the theme, update `slides.pdf` with the export command: the root README links to it.
+For a new presentation, add a row to the table there.
 
-## Структура
+## Structure
 
-- `theme/` — эта тема:
-  - `layouts/`, `components/`, `styles/`, `setup/` — макеты, компоненты, стили, настройка Mermaid и подсветки кода
-  - `public/` — заглушки картинок, в презентации доступны по пути `/theme/<файл>`
-  - [`example.md`](example.md) — демо всех макетов
-- `presentations/<NN>.<имя>-<ДД-ММ-ГГГГ>/` — презентации: `slides.md`, `slides.pdf`, `public/`; имя — на английском, не транслит:
+- `theme/` — this theme:
+  - `layouts/`, `components/`, `styles/`, `setup/` — layouts, components, styles, Mermaid and code highlighting setup
+  - `public/` — placeholder pictures, available to presentations at `/theme/<file>`
+  - [`example.md`](example.md) — demo of all layouts
+- `presentations/<NN>.<name>-<DD-MM-YYYY>/` — presentations: `slides.md`, `slides.pdf`, `public/`; the name is in English, not transliterated:
   `devops-without-myths`
-- `tests/` — проверка рендера темы и всех презентаций
+- `tests/` — render check for the theme and all presentations
 
-## Разметка
+## Markup
 
-- Макеты: `cover`, `default`, `section`, `statement`, `image-left`, `image-right`, `diagram`, `end`
-- `*текст*` — синий акцент; `**текст**` — жирный; `>` — голубая плашка, текст по центру
-- `class: arrows` — список с маркерами `>`
-- Схемы — блок ` ```mermaid ` на макете `diagram`: сама ужимается под слайд; цвета блоков — `:::accent`, `:::dark`, `:::muted`
-- `class: steps` — нумерованный список `1. ### Название` становится карточками шагов, список `-` под ним — плашками; `**текст**` в плашке — синяя
-- `<Brace label="Подпись">…</Brace>` — скобка с подписью справа от списка; внутри тега нужны пустые строки, нумерация продолжается с любого числа
-- `class: plain-bold` — `**текст**` остаётся серым, без синего
-- `class: matrix` — таблица крупнее, по центру; точка — `*●*`
-- `class: image-center` — картинка на `image-left` и `image-right` по центру слайда по вертикали; только с коротким заголовком, длинный она перекроет
-- `class: small-code` — код мельче, для длинных примеров
-- `<BarChart unit=" s" :series="['A', 'B']" :groups="{ first: [1, '<1'], second: [null, 5] }" />` — столбчатый график на макете `diagram`; строка вместо числа — подпись без столбца, `null` — пропуск
-- Текст после картинки или графика на макете `diagram` — мелкая подпись
-- Разовый компонент презентации — `components/<Имя>.vue` рядом со `slides.md`
-- `photo:` — фото на `cover` и `end`; `image:` — картинка на `image-left` и `image-right`
-- `themeConfig.pageNumbers` — номера страниц; `themeConfig.burst` — цвет лучей
+- Layouts: `cover`, `default`, `section`, `statement`, `image-left`, `image-right`, `diagram`, `end`
+- `*text*` — blue accent; `**text**` — bold; `>` — light blue callout with centered text
+- `class: arrows` — list with `>` markers
+- Diagrams — a ` ```mermaid ` block on the `diagram` layout: it shrinks to fit the slide; block colors are `:::accent`, `:::dark`, `:::muted`
+- `class: steps` — a numbered list `1. ### Title` becomes step cards, and the `-` list under it becomes callouts; `**text**` in a callout is blue
+- `<Brace label="Label">…</Brace>` — a brace with a label to the right of a list; blank lines are required inside the tag, numbering can continue from any number
+- `class: plain-bold` — `**text**` stays gray, without blue
+- `class: matrix` — a larger, centered table; a dot is `*●*`
+- `class: image-center` — the picture on `image-left` and `image-right` is centered vertically on the slide; only with a short heading, the picture will cover a long one
+- `class: small-code` — smaller code, for long examples
+- `<BarChart unit=" s" :series="['A', 'B']" :groups="{ first: [1, '<1'], second: [null, 5] }" />` — a bar chart on the `diagram` layout; a string instead of a number is a label without a bar, `null` is a gap
+- Text after a picture or chart on the `diagram` layout — a small caption
+- A one-off component for a presentation — `components/<Name>.vue` next to `slides.md`
+- `photo:` — photo on `cover` and `end`; `image:` — picture on `image-left` and `image-right`
+- `themeConfig.pageNumbers` — page numbers; `themeConfig.burst` — color of the rays
