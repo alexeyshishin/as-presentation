@@ -22,6 +22,10 @@ defineProps<{ src: string }>()
   width: 340px;
 }
 
+.slidev-layout.image-center .as-side-image {
+  top: 56px;
+}
+
 .slidev-layout .as-side-image img {
   max-width: 100%;
   max-height: 100%;

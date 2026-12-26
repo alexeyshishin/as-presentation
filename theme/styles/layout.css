@@ -42,7 +42,7 @@
 }
 
 .slidev-layout p + p,
-.slidev-layout > p + :is(ul, ol),
+.slidev-layout.arrows > p + ul,
 .slidev-layout > :is(ul, ol) + p {
   margin-top: 35px;
 }
@@ -88,6 +88,10 @@
 .slidev-layout strong {
   color: var(--as-accent);
   font-weight: 700;
+}
+
+.slidev-layout.plain-bold strong {
+  color: inherit;
 }
 
 .slidev-layout h1 em,
