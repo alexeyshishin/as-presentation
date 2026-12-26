@@ -447,7 +447,7 @@ test('the README deck build keeps layout images reachable under a base path', as
   await withTempDir(async (dir) => {
     const out = join(dir, 'dist')
     await run(process.execPath, [slidevBin, 'build', readmeDeck, '--base', '/x/', '--out', out], { cwd: root, maxBuffer: 2 ** 26 })
-    assert.ok(existsSync(join(out, 'picture.svg')), 'picture.svg is missing from the build')
+    assert.ok(existsSync(join(out, 'theme/picture.svg')), 'theme/picture.svg is missing from the build')
     const server = serveBuild(out, '/x/')
     const url = `http://localhost:${await listen(server)}/x`
     const page = await browser.newPage(pageOptions)
@@ -466,7 +466,7 @@ test('the README deck build keeps layout images reachable under a base path', as
         }
       }
       assert.ok(sideImages > 0, 'the README deck has no layout image')
-      assert.ok(imageResponses.includes('200 /x/picture.svg'), JSON.stringify(imageResponses))
+      assert.ok(imageResponses.includes('200 /x/theme/picture.svg'), JSON.stringify(imageResponses))
     }
     finally {
       await page.close()

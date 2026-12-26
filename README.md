@@ -10,7 +10,7 @@
 ---
 theme: ../../theme
 title: Моя презентация
-photo: /photo.svg
+photo: /theme/photo.svg
 themeConfig:
   pageNumbers: true
 ---
@@ -40,7 +40,7 @@ layout: section
 
 ---
 layout: image-right
-image: /picture.svg
+image: /theme/picture.svg
 ---
 
 # Текст и *картинка*
@@ -60,7 +60,7 @@ flowchart LR
 
 ---
 layout: end
-photo: /photo.svg
+photo: /theme/photo.svg
 ---
 
 # Как меня найти?
@@ -78,7 +78,7 @@ mkdir -p presentations/01.my-talk-26-12-2026
 npm run dev:deck -- presentations/01.my-talk-26-12-2026/slides.md --open
 ```
 
-Перед последней командой сохраните пример выше в `slides.md` этой папки. Заглушки `/photo.svg` и `/picture.svg`
+Перед последней командой сохраните пример выше в `slides.md` этой папки. Заглушки `/theme/photo.svg` и `/theme/picture.svg`
 лежат в теме, свои картинки кладите в `public/` рядом со `slides.md`.
 Для PDF и тестов один раз поставьте браузер: `npx playwright install chromium`.
 
