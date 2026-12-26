@@ -1,0 +1,12 @@
+/.as-skill
+/.claude
+node_modules
+dist
+.slidev
+.DS_Store
+*-export.pdf
+/.memory-bank
+/swarm-report
+/AGENTS.md
+/CLAUDE.md
+/_references

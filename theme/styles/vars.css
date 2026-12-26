@@ -1,0 +1,12 @@
+html:root {
+  --as-ink: #000;
+  --as-text: #44546a;
+  --as-accent: #3c78d8;
+  --as-surface: #e9f1ff;
+  --as-table-head: #e8f0fe;
+  --as-code: #2d2d2d;
+  --as-burst: #a9c4f3;
+  --slidev-theme-primary: #3c78d8;
+  --slidev-code-background: var(--as-code);
+  --slidev-code-foreground: #eee;
+}

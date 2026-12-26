@@ -1,0 +1,32 @@
+{
+  "name": "slidev-theme-as",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "keywords": [
+    "slidev-theme",
+    "slidev"
+  ],
+  "engines": {
+    "slidev": ">=53.5.0"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "6.0.0",
+    "@fontsource/montserrat": "6.0.0"
+  },
+  "devDependencies": {
+    "@slidev/types": "53.5.2"
+  },
+  "slidev": {
+    "colorSchema": "light",
+    "defaults": {
+      "aspectRatio": "16/9",
+      "canvasWidth": 960,
+      "fonts": {
+        "sans": "Montserrat",
+        "mono": "JetBrains Mono",
+        "provider": "none"
+      }
+    }
+  }
+}
